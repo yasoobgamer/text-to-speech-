@@ -24,6 +24,30 @@ export default defineConfig(() => {
           orientation: 'any',
           start_url: '/',
           scope: '/',
+          categories: ['entertainment', 'productivity', 'books'],
+          shortcuts: [
+            {
+              name: 'Story Studio',
+              short_name: 'Studio',
+              description: 'Write and narrate a new AI story',
+              url: '/?tab=studio',
+            },
+            {
+              name: 'Voice Library',
+              short_name: 'Voices',
+              description: 'Browse 428 Indian and global voices',
+              url: '/?tab=voices',
+            },
+          ],
+          share_target: {
+            action: '/',
+            method: 'GET',
+            params: {
+              title: 'shared_title',
+              text: 'shared_text',
+              url: 'shared_url',
+            },
+          },
           icons: [
             {
               src: '/pwa-192x192.png',

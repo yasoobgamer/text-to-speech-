@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Loader2, Play, Square, Volume2, Wand2 } from "lucide-react";
+import { ArrowRight, Loader2, Play, Share2, Square, Volume2, Wand2 } from "lucide-react";
 import { STORY_TEMPLATES } from "../data/voices";
 import { StoryProject, StoryTemplate, VoiceProfile } from "../types/studio";
 import { base64ToBlobUrl, unlockIOSAudio } from "../utils/audioUtils";
 import { AudioPlayer } from "./AudioPlayer";
 import { PWAInstallButton } from "./PWAInstallButton";
+import { ShareModal } from "./ShareModal";
 
 interface StoryStudioProps {
   voices: VoiceProfile[];
@@ -115,6 +116,7 @@ export function StoryStudio({
   const heroBlobUrlRef = useRef<string | null>(null);
   const heroCacheRef = useRef<Map<string, string>>(new Map());
 
+  const [shareModalMode, setShareModalMode] = useState<"app" | "story" | null>(null);
   const spotlightVoices = voices.slice(0, 2);
 
   useEffect(() => {
@@ -355,6 +357,15 @@ export function StoryStudio({
               </button>
 
               <PWAInstallButton variant="hero" />
+
+              <button
+                type="button"
+                onClick={() => setShareModalMode("app")}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-800 bg-white border border-slate-200 hover:border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Share2 className="w-4 h-4" aria-hidden="true" />
+                Share
+              </button>
             </div>
 
             {/* Instant Indian Voice Sample Strip */}
@@ -635,15 +646,27 @@ export function StoryStudio({
                   ))}
                 </div>
 
-                {script && (
-                  <button
-                    type="button"
-                    onClick={() => onScriptChange("")}
-                    className="min-h-[36px] sm:min-h-0 px-2 text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
-                  >
-                    Clear script
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {script && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setShareModalMode("story")}
+                        className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-2.5 py-1 text-xs font-medium text-blue-700 hover:text-blue-800 cursor-pointer"
+                      >
+                        <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        Share Story
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onScriptChange("")}
+                        className="min-h-[36px] sm:min-h-0 px-2 text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+                      >
+                        Clear script
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -817,6 +840,15 @@ export function StoryStudio({
                 subtitle={generatedAudio.subtitle}
                 modelUsed={generatedAudio.modelUsed}
                 autoPlay
+                storyPayload={{
+                  title,
+                  script,
+                  language,
+                  mode,
+                  voiceId: selectedVoiceA.id,
+                  speakerBId: mode === "dual" ? selectedVoiceB.id : undefined,
+                  deliveryNote,
+                }}
               />
             )}
           </div>
@@ -885,6 +917,27 @@ export function StoryStudio({
           </div>
         </div>
       </section>
+
+      <ShareModal
+        isOpen={shareModalMode !== null}
+        onClose={() => setShareModalMode(null)}
+        mode={shareModalMode || "app"}
+        story={{
+          title: title || "Untitled Audio Story",
+          script,
+          language,
+          mode,
+          voiceId: selectedVoiceA.id,
+          speakerBId: mode === "dual" ? selectedVoiceB.id : undefined,
+          deliveryNote,
+        }}
+        audioBase64={shareModalMode === "story" ? generatedAudio?.audioBase64 : undefined}
+        voiceLabel={
+          mode === "dual"
+            ? `${selectedVoiceA.name} & ${selectedVoiceB.name}`
+            : `${selectedVoiceA.name} (${selectedVoiceA.language})`
+        }
+      />
     </div>
   );
 }

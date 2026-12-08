@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Share, Smartphone, X } from "lucide-react";
+import { Check, Copy, Download, Share, Smartphone, X } from "lucide-react";
 import { usePWAInstall } from "../hooks/usePWAInstall";
 
 interface PWAInstallButtonProps {
@@ -9,10 +9,21 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({ variant = "hero" }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   if (isInstalled) {
     return null;
   }
+
+  const handleCopyAppLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   if (isInstallable) {
     return (
@@ -43,7 +54,7 @@ export function PWAInstallButton({ variant = "hero" }: PWAInstallButtonProps) {
         }
       >
         <Smartphone className="w-4 h-4" aria-hidden="true" />
-        {isIOS ? "Install on iOS" : "Install on Device"}
+        {isIOS ? "Install on iOS" : "Install App"}
       </button>
 
       {showGuideModal && (
@@ -57,10 +68,10 @@ export function PWAInstallButton({ variant = "hero" }: PWAInstallButtonProps) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 id="install-guide-title" className="font-serif text-lg font-semibold text-slate-900">
-                  {isIOS ? "Install KathaVoice on iPhone & iPad" : "Install KathaVoice App"}
+                  Install KathaVoice on Any Device
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Run full-screen with faster audio studio access across mobile, laptop, and desktop.
+                  Works as a standalone app on iPhone, iPad, Android, Windows PC, Mac, and Chromebook.
                 </p>
               </div>
               <button
@@ -78,7 +89,11 @@ export function PWAInstallButton({ variant = "hero" }: PWAInstallButtonProps) {
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-xs text-slate-500 mt-0.5">01.</span>
                   <span>
-                    Tap the <strong className="font-semibold text-slate-900 inline-flex items-center gap-1">Share <Share className="w-3.5 h-3.5 inline" aria-hidden="true" /></strong> button in the Safari toolbar.
+                    Open this page in <strong className="font-semibold text-slate-900">Safari</strong> on your iPhone or iPad and tap the{" "}
+                    <strong className="font-semibold text-slate-900 inline-flex items-center gap-1">
+                      Share <Share className="w-3.5 h-3.5 inline" aria-hidden="true" />
+                    </strong>{" "}
+                    button.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -89,29 +104,47 @@ export function PWAInstallButton({ variant = "hero" }: PWAInstallButtonProps) {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-xs text-slate-500 mt-0.5">03.</span>
-                  <span>Tap <strong className="font-semibold text-slate-900">Add</strong> to launch KathaVoice like a native iOS app.</span>
+                  <span>
+                    Tap <strong className="font-semibold text-slate-900">Add</strong> to launch KathaVoice full-screen from your home screen.
+                  </span>
                 </li>
               </ol>
             ) : (
-              <ol className="mt-4 space-y-3 text-sm text-slate-700">
-                <li className="flex items-start gap-2.5">
-                  <span className="font-mono text-xs text-slate-500 mt-0.5">01.</span>
-                  <span>Open browser menu or click the install icon in your desktop address bar (Chrome, Edge, or Safari).</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="font-mono text-xs text-slate-500 mt-0.5">02.</span>
-                  <span>Choose <strong className="font-semibold text-slate-900">Install KathaVoice</strong> or <strong className="font-semibold text-slate-900">Add to Dock / Home Screen</strong>.</span>
-                </li>
-              </ol>
+              <div className="mt-4 space-y-3 text-sm text-slate-700">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <p className="text-xs font-semibold text-slate-900">Android / Windows / Chromebook (Chrome or Edge)</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Open the browser menu or click the Install icon in the address bar and choose{" "}
+                    <strong className="text-slate-900">Install KathaVoice</strong>.
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <p className="text-xs font-semibold text-slate-900">Mac (Safari) &amp; iPhone / iPad</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    In macOS Safari click <strong className="text-slate-900">File → Add to Dock</strong>. On iPhone/iPad Safari tap{" "}
+                    <strong className="text-slate-900">Share → Add to Home Screen</strong>.
+                  </p>
+                </div>
+              </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => setShowGuideModal(false)}
-              className="mt-6 w-full min-h-[44px] py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-            >
-              Got it
-            </button>
+            <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={handleCopyAppLink}
+                className="flex-1 min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+              >
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+                {copiedLink ? "App Link Copied" : "Copy Link for Another Device"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(false)}
+                className="flex-1 min-h-[44px] py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}

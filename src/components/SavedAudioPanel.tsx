@@ -1,6 +1,8 @@
-import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Share2, Trash2 } from "lucide-react";
 import { StoryProject } from "../types/studio";
 import { AudioPlayer } from "./AudioPlayer";
+import { ShareModal } from "./ShareModal";
 
 interface SavedAudioPanelProps {
   projects: StoryProject[];
@@ -15,6 +17,8 @@ export function SavedAudioPanel({
   onDeleteProject,
   onGoToStudio,
 }: SavedAudioPanelProps) {
+  const [sharingProject, setSharingProject] = useState<StoryProject | null>(null);
+
   return (
     <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <div className="pb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -59,6 +63,14 @@ export function SavedAudioPanel({
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
+                    onClick={() => setSharingProject(project)}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-slate-300 rounded-lg cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Share
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onLoadProject(project)}
                     className="min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
                   >
@@ -82,12 +94,42 @@ export function SavedAudioPanel({
                   audioBase64={project.audioBase64}
                   title={project.title}
                   subtitle={project.voiceName}
+                  storyPayload={{
+                    title: project.title,
+                    script: project.script,
+                    language: project.language,
+                    mode: project.mode,
+                    voiceId: project.voiceId,
+                    speakerBId: project.speakerBVoiceId,
+                    deliveryNote: project.deliveryNote,
+                  }}
                 />
               )}
             </article>
           ))}
         </div>
       )}
+
+      <ShareModal
+        isOpen={sharingProject !== null}
+        onClose={() => setSharingProject(null)}
+        mode="story"
+        story={
+          sharingProject
+            ? {
+                title: sharingProject.title,
+                script: sharingProject.script,
+                language: sharingProject.language,
+                mode: sharingProject.mode,
+                voiceId: sharingProject.voiceId,
+                speakerBId: sharingProject.speakerBVoiceId,
+                deliveryNote: sharingProject.deliveryNote,
+              }
+            : undefined
+        }
+        audioBase64={sharingProject?.audioBase64}
+        voiceLabel={sharingProject?.voiceName}
+      />
     </section>
   );
 }

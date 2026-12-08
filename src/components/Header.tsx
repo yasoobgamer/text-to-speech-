@@ -27,7 +27,7 @@ export function Header({ activeTab, onSelectTab, onNewStory }: HeaderProps) {
           }}
           className="font-serif text-xl font-semibold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 rounded"
         >
-          KathaVoice
+          Text to Voice
         </a>
 
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">

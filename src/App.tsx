@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
+import { Share2 } from "lucide-react";
 import { Header, ActiveTab, MobileBottomNav } from "./components/Header";
 import { StoryStudio } from "./components/StoryStudio";
 import { VoiceLibrary } from "./components/VoiceLibrary";
 import { VoiceDesignLab } from "./components/VoiceDesignLab";
 import { SavedAudioPanel } from "./components/SavedAudioPanel";
 import { PWAInstallButton } from "./components/PWAInstallButton";
+import { ShareModal } from "./components/ShareModal";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { STORY_TEMPLATES, VOICE_CATALOG } from "./data/voices";
 import { StoryProject, StoryTemplate, VoiceProfile } from "./types/studio";
+import { parseInitialSharedData } from "./utils/shareUtils";
 
 const STORAGE_PROJECTS_KEY = "kathavoice_saved_projects_v1";
 const STORAGE_CUSTOM_VOICES_KEY = "kathavoice_custom_voices_v1";
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("studio");
+  const initialShared = parseInitialSharedData();
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialShared.tab || "studio");
+  const [showFooterShare, setShowFooterShare] = useState(false);
   const isOnline = useOnlineStatus();
 
   const [customVoices, setCustomVoices] = useState<VoiceProfile[]>(() => {
@@ -37,16 +42,30 @@ export default function App() {
   });
 
   const initialTemplate = STORY_TEMPLATES[0];
-  const [mode, setMode] = useState<"single" | "dual">(initialTemplate.mode);
-  const [title, setTitle] = useState(initialTemplate.title);
-  const [script, setScript] = useState(initialTemplate.sampleScript);
-  const [language, setLanguage] = useState(initialTemplate.language);
-  const [deliveryNote, setDeliveryNote] = useState("Warm nostalgic storytelling cadence with gentle pauses");
+  const [mode, setMode] = useState<"single" | "dual">(
+    initialShared.story?.mode || initialTemplate.mode
+  );
+  const [title, setTitle] = useState(
+    initialShared.story ? initialShared.story.title : initialTemplate.title
+  );
+  const [script, setScript] = useState(
+    initialShared.story ? initialShared.story.script : initialTemplate.sampleScript
+  );
+  const [language, setLanguage] = useState(
+    initialShared.story?.language || initialTemplate.language
+  );
+  const [deliveryNote, setDeliveryNote] = useState(
+    initialShared.story?.deliveryNote || "Warm nostalgic storytelling cadence with gentle pauses"
+  );
   const [speakerAName, setSpeakerAName] = useState("Aarav");
   const [speakerBName, setSpeakerBName] = useState("Ananya");
 
-  const [selectedVoiceAId, setSelectedVoiceAId] = useState<string>(initialTemplate.recommendedVoiceId);
-  const [selectedVoiceBId, setSelectedVoiceBId] = useState<string>("in-ananya-delhi");
+  const [selectedVoiceAId, setSelectedVoiceAId] = useState<string>(
+    initialShared.story?.voiceId || initialTemplate.recommendedVoiceId
+  );
+  const [selectedVoiceBId, setSelectedVoiceBId] = useState<string>(
+    initialShared.story?.speakerBId || "in-ananya-delhi"
+  );
 
   const selectedVoiceA = allVoices.find((v) => v.id === selectedVoiceAId) || allVoices[0];
   const selectedVoiceB = allVoices.find((v) => v.id === selectedVoiceBId) || allVoices[3] || allVoices[1];
@@ -209,7 +228,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white pb-20 md:pb-0">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span className="font-serif font-medium text-slate-700">KathaVoice</span>
-          <div className="flex flex-wrap items-center justify-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => handleSelectTab("studio")}
@@ -232,10 +251,24 @@ export default function App() {
               Voice Design
             </button>
             <PWAInstallButton variant="compact" />
+            <button
+              type="button"
+              onClick={() => setShowFooterShare(true)}
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+              Share App
+            </button>
           </div>
-          <span>Mobile, iOS, Laptop & Desktop Ready</span>
+          <span>Mobile, iOS, Laptop &amp; Desktop Ready</span>
         </div>
       </footer>
+
+      <ShareModal
+        isOpen={showFooterShare}
+        onClose={() => setShowFooterShare(false)}
+        mode="app"
+      />
 
       <MobileBottomNav activeTab={activeTab} onSelectTab={handleSelectTab} />
     </div>
