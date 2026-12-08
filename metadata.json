@@ -1,0 +1,6 @@
+{
+  "name": "KathaVoice",
+  "description": "AI story maker and expressive text-to-speech studio with 420+ real Indian and global voices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
