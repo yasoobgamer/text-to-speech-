@@ -330,7 +330,7 @@ export function StoryStudio({
                 188 Indian Regional Voices · 240 Global Voices · Mobile, iOS & Desktop Studio
               </p>
               <h1 className="font-serif text-[clamp(2rem,3.6vw,3.25rem)] font-semibold tracking-tight text-slate-900 leading-[1.12] mt-3 text-balance">
-                Write vivid stories. Hear them in real Indian and global voices.
+                Write video stories. Hear them in real Indian and global voices.
               </h1>
               <p className="text-base text-slate-600 leading-relaxed mt-4 max-w-2xl">
                 Draft Hinglish dramas, Tamil literary tales, Marathi fables, or dual-host podcasts in seconds,
